@@ -1,0 +1,27 @@
+﻿@{
+    ViewData["Title"] = "Live Counter";
+}
+<h1>Live Counter (MVC page)</h1>
+<div style="font-size:48px" id="val">0</div>
+<button id="inc">Increment</button>
+
+<p>Open this page and also run multiple console clients. Increment anywhere — all will update.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+<script>
+    const val = document.getElementById('val');
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/hubs/counter")
+        .withAutomaticReconnect()
+        .build();
+
+    connection.on("CounterUpdated", n => val.textContent = n);
+
+    async function start() {
+      try { await connection.start(); await connection.invoke("GetCurrent"); }
+      catch { setTimeout(start, 1500); }
+    }
+    start();
+
+    document.getElementById('inc').onclick = () => connection.invoke("Increment");
+</script>
